@@ -23,11 +23,6 @@
     font-weight: 400;
   }
 
-  .light {
-    position: fixed; inset: 0; pointer-events: none; z-index: 20;
-    background: radial-gradient(ellipse 65% 55% at 50% -8%, rgba(255, 165, 70, calc(0.32 * var(--flick, 1))), transparent 72%);
-    mix-blend-mode: screen;
-  }
   .shade {
     position: fixed; inset: 0; pointer-events: none; z-index: 21;
     background: radial-gradient(ellipse 110% 95% at 50% 0%, transparent 25%, rgba(0, 0, 0, 0.88) 100%);
@@ -111,14 +106,11 @@
   .text {
     position: absolute;
     left: 13%; right: 12%; top: 12%; bottom: 10%;
-    color: #1d1610;
+    color: #000;
     font-family: 'VT323', monospace;
     font-size: clamp(18px, 2.5vw, 28px);
     line-height: 1.25;
     letter-spacing: 0.01em;
-    mix-blend-mode: multiply;
-    opacity: 0.92;
-    filter: url(#ink);
     overflow: hidden;
   }
   .w { display: inline-block; white-space: nowrap; }
@@ -139,7 +131,6 @@
 </style>
 </head>
 <body>
-  <div class="light" id="light"></div>
   <div class="shade"></div>
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -232,9 +223,6 @@ thanks for reading it.
     }, 2800);
     setTimeout(write, 4100);
   });
-
-  const light = document.getElementById('light');
-  setInterval(() => light.style.setProperty('--flick', (0.78 + Math.random() * 0.42).toFixed(2)), 120);
 </script>
 </body>
 </html>
