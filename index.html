@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>read it.</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@800&display=swap" rel="stylesheet">
+<style>
+  /* If you own the Botch font, put Botch.otf (or .woff2) next to this file and it is used automatically. */
+  @font-face {
+    font-family: 'Botch';
+    src: local('Botch'), url('Botch.woff2') format('woff2'), url('Botch.otf') format('opentype');
+  }
+
+  * { box-sizing: border-box; }
+  html, body { background: #000; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 7vh 16px 9vh;
+    overflow-x: hidden;
+    font-family: 'Botch', 'Rubik', 'Arial Black', sans-serif;
+    font-weight: 800;
+  }
+
+  .light {
+    position: fixed; inset: 0; pointer-events: none; z-index: 20;
+    background: radial-gradient(ellipse 65% 55% at 50% -8%, rgba(255, 165, 70, calc(0.32 * var(--flick, 1))), transparent 72%);
+    mix-blend-mode: screen;
+  }
+  .shade {
+    position: fixed; inset: 0; pointer-events: none; z-index: 21;
+    background: radial-gradient(ellipse 110% 95% at 50% 0%, transparent 25%, rgba(0, 0, 0, 0.88) 100%);
+  }
+
+  h1 {
+    margin: 0 0 7vh;
+    max-width: 680px;
+    text-align: center;
+    color: #efe9dc;
+    font-weight: 800;
+    font-size: clamp(24px, 4.4vw, 40px);
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+    filter: url(#ink);
+    position: relative;
+    z-index: 1;
+  }
+
+  .scene {
+    --lw: 0.8;
+    position: relative;
+    width: min(92vw, 560px);
+    margin: auto 0;
+    transition: transform 1.2s cubic-bezier(.3, .7, .2, 1);
+  }
+
+  .envelope {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 521 / 388;
+    perspective: 1400px;
+  }
+  .envelope img.layer {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    display: block;
+    user-select: none; -webkit-user-drag: none;
+  }
+  .back  { z-index: 0; }
+  .front { z-index: 3; }
+
+  .flap {
+    position: absolute; inset: 0;
+    z-index: 4;
+    transform-origin: top center;
+    transition: transform 0.95s cubic-bezier(.55, .1, .3, 1), z-index 0s 0.45s, filter 0.9s;
+  }
+  .flap img { width: 100%; height: 100%; display: block; }
+  .scene.open .flap { transform: rotateX(180deg); z-index: 1; filter: brightness(0.78); }
+
+  .seal {
+    position: absolute;
+    left: 49.5%; top: 73.5%;
+    width: 23.8%;
+    transform: translate(-50%, -50%);
+    border: 0; padding: 0; background: none;
+    cursor: pointer;
+    z-index: 8;
+    transition: opacity 0.6s, transform 0.6s;
+  }
+  .seal img { width: 100%; display: block; pointer-events: none; }
+  .seal:hover { transform: translate(-50%, -50%) scale(1.04); }
+  .scene.broken .seal { opacity: 0; transform: translate(-50%, -50%) scale(0.75); pointer-events: none; }
+
+  .letter {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: calc(var(--lw) * 100%);
+    aspect-ratio: 4 / 5;
+    transform: translate(-50%, -50%) scale(0.5);
+    z-index: 2;
+    transition: transform 1.2s cubic-bezier(.3, .7, .2, 1), top 1.2s cubic-bezier(.3, .7, .2, 1), left 1.2s cubic-bezier(.3, .7, .2, 1), z-index 0s 0.5s;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.85));
+  }
+  .letter > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .scene.rise .letter { top: 10%; transform: translate(-50%, -50%) scale(0.78); z-index: 6; }
+  .scene.side .letter { top: 40%; left: 142%; transform: translate(-50%, -50%) scale(1) rotate(1.6deg); z-index: 6; }
+
+  .text {
+    position: absolute;
+    left: 13%; right: 12%; top: 12%; bottom: 10%;
+    color: #1d1610;
+    font-size: clamp(15px, 2.1vw, 24px);
+    line-height: 1.32;
+    letter-spacing: 0.01em;
+    mix-blend-mode: multiply;
+    opacity: 0.92;
+    filter: url(#ink);
+    overflow: hidden;
+  }
+  .w { display: inline-block; white-space: nowrap; }
+  .c { opacity: 0; transition: opacity 0.5s ease-out; }
+  .c.on { opacity: 1; }
+
+  @media (min-width: 821px) {
+    .scene { width: min(46vw, 560px); }
+    .scene.side { transform: translateX(-30%); }
+  }
+
+  @media (max-width: 820px) {
+    .scene { --lw: 0.96; }
+    .scene.side { margin-bottom: calc(min(92vw, 560px) * 1.35); }
+    .scene.side .letter { top: 188%; left: 50%; transform: translate(-50%, -50%) scale(1); }
+    .text { font-size: clamp(14px, 4.3vw, 21px); }
+  }
+</style>
+</head>
+<body>
+  <div class="light" id="light"></div>
+  <div class="shade"></div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="ink" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="0.9" result="b"/>
+      <feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -6" result="t"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="9" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 2.0" result="gm"/>
+      <feComposite in="t" in2="gm" operator="in"/>
+    </filter>
+  </svg>
+
+  <h1>i acc learnt how to code for this bs so read it.</h1>
+
+  <div class="scene" id="scene">
+    <div class="envelope">
+      <img class="layer back" src="envelope-back.png" alt="">
+
+      <div class="letter" id="letter">
+        <img src="letter-paper.png" alt="">
+        <div class="text" id="text"></div>
+      </div>
+
+      <img class="layer front" src="envelope-front.png" alt="">
+      <div class="flap"><img src="envelope-flap.png" alt=""></div>
+
+      <button class="seal" id="seal" aria-label="Break the seal"><img src="envelope-seal.png" alt=""></button>
+    </div>
+  </div>
+
+<script>
+  /* ====== EDIT YOUR LETTER HERE (keep it lowercase for the look) ====== */
+  const LETTER = `dear you,
+
+i wrote this from scratch and i have no idea what i'm doing.
+
+put your real message in this spot.
+
+thanks for reading it.
+
+- your name`;
+  /* ==================================================================== */
+
+  const scene = document.getElementById('scene');
+  const seal = document.getElementById('seal');
+  const letter = document.getElementById('letter');
+  const textEl = document.getElementById('text');
+  let started = false;
+
+  const chars = [];
+  LETTER.split('\n').forEach((line, i, arr) => {
+    line.split(' ').forEach((word, wi, words) => {
+      const w = document.createElement('span');
+      w.className = 'w';
+      [...word].forEach(ch => {
+        const c = document.createElement('span');
+        c.className = 'c';
+        c.textContent = ch;
+        w.appendChild(c);
+        chars.push(c);
+      });
+      textEl.appendChild(w);
+      if (wi < words.length - 1) textEl.appendChild(document.createTextNode(' '));
+    });
+    if (i < arr.length - 1) textEl.appendChild(document.createElement('br'));
+  });
+
+  function write() {
+    let i = 0;
+    const timer = setInterval(() => {
+      if (i >= chars.length) { clearInterval(timer); return; }
+      chars[i++].classList.add('on');
+    }, 55);
+  }
+
+  seal.addEventListener('click', () => {
+    if (started) return;
+    started = true;
+    scene.classList.add('broken');
+    setTimeout(() => scene.classList.add('open'), 500);
+    setTimeout(() => scene.classList.add('rise'), 1500);
+    setTimeout(() => {
+      scene.classList.remove('rise');
+      scene.classList.add('side');
+      if (window.innerWidth <= 820) {
+        setTimeout(() => letter.scrollIntoView({ behavior: 'smooth', block: 'center' }), 600);
+      }
+    }, 2800);
+    setTimeout(write, 4100);
+  });
+
+  const light = document.getElementById('light');
+  setInterval(() => light.style.setProperty('--flick', (0.78 + Math.random() * 0.42).toFixed(2)), 120);
+</script>
+</body>
+</html>
